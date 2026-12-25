@@ -58,7 +58,7 @@ svg{width:100%;display:block}
 <div id="rep" class="hide">
 <div class="card blue"><h3>Monthly Budget Goals <span class="sub">(tap to edit)</span></h3><div id="goals"></div></div>
 <div class="card peach"><h3>Spending Trend · last 6 months</h3><svg id="line" viewBox="0 0 300 120"></svg></div>
-<div class="sig"><span><b>S</b>by Shubham · v1.2</span></div>
+<div class="sig"><span><b>S</b>by Shubham · v1.3</span></div>
 </div>
 
 <nav><button id="nh" class="on">Home</button><button class="add" id="plus" aria-label="Add expense">+</button><button id="nr">Reports</button></nav>
@@ -73,9 +73,10 @@ svg{width:100%;display:block}
 <button class="go" id="save">Save expense</button></div></div>
 
 <div class="modal" id="mGoal"><div class="sheet"><h2 id="gt"></h2><label>Monthly budget (₹)</label><input id="gv" type="number" inputmode="decimal" placeholder="0"><button class="go" id="gsave">Save budget</button></div></div>
+<div class="modal" id="mName"><div class="sheet"><h2>👋 What should I call you?</h2><div style="font-size:13px;color:var(--mute);margin-bottom:4px">Your name appears in the greeting at the top. You can change it any time in Settings (⚙️).</div><label>Your name</label><input id="nmIn" maxlength="24" placeholder="Enter your name" autocomplete="given-name"><button class="go" id="nmSave">Save name</button><button class="lk" id="nmSkip" style="display:block;margin:12px auto 0">Skip for now</button></div></div>
 <div class="modal" id="mSet"><div class="sheet"><div class="sh"><h2>Settings</h2><div class="shr"><button class="gsb" id="gsBtn" aria-label="Google Sheets sync setup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l5 5v13a2 2 0 01-2 2H6a2 2 0 01-2-2V4a2 2 0 012-2z" fill="#23a566"/><path d="M14 2l5 5h-4a1 1 0 01-1-1z" fill="#0f7a47"/><rect x="7.5" y="11" width="9" height="7.5" rx=".8" fill="#fff"/><path d="M7.5 13.5h9M7.5 16h9M11.5 11v7.5" stroke="#23a566" stroke-width="1"/></svg><i id="gsDot" class="hide"></i></button><button class="xb" id="setClose" aria-label="Close settings">✕</button></div></div>
-<div style="font-size:13px;color:var(--mute)">Tap the green sheet icon at the top right to set up Google Sheets sync.</div>
-<button class="go" id="syncNow" style="background:var(--white);color:var(--ink);margin-top:14px">Sync now</button><button class="go" id="copyLink" style="background:var(--white);color:var(--ink);margin-top:10px">Copy setup link</button><div class="status" id="st"></div><div class="status" id="sinfo" style="margin-top:2px"></div><div class="sig"><span><b>S</b>by Shubham · v1.2</span></div></div></div>
+<label>Your name</label><input id="setName" maxlength="24" placeholder="Enter your name" autocomplete="given-name"><button class="go" id="setNameSave" style="margin-top:10px">Save name</button><div style="font-size:13px;color:var(--mute);margin-top:16px">Tap the green sheet icon at the top right to set up Google Sheets sync.</div>
+<button class="go" id="syncNow" style="background:var(--white);color:var(--ink);margin-top:14px">Sync now</button><button class="go" id="copyLink" style="background:var(--white);color:var(--ink);margin-top:10px">Copy setup link</button><div class="status" id="st"></div><div class="status" id="sinfo" style="margin-top:2px"></div><div class="sig"><span><b>S</b>by Shubham · v1.0</span></div></div></div>
 <div class="modal pop" id="mGs"><div class="pcard">
 <div class="sh"><h2 style="font-size:18px">Google Sheets Sync Setup</h2><button class="xb" id="gsClose" aria-label="Close">✕</button></div>
 <label>Step 1 · Copy the Apps Script code</label>
@@ -218,7 +219,8 @@ const inr=n=>"₹"+Math.round(n).toLocaleString("en-IN");
 const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const today=()=>iso(new Date());
 $("hi").innerHTML='<span id="hiT"></span><i id="syncDot" class="hide"></i>';
-function greet(){const h=new Date().getHours();$("hiT").textContent=(h<12?"Good morning":h<17?"Good afternoon":"Good evening")+", Shubham"}
+let userName=ls.get("userName","");
+function greet(){const h=new Date().getHours();$("hiT").textContent=(h<12?"Good morning":h<17?"Good afternoon":"Good evening")+(userName?", "+userName:"")}
 greet();setInterval(greet,30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)greet()});
 function pills(el,arr,cur,fn){el.innerHTML="";arr.forEach(([k,l])=>{const b=document.createElement("button");b.className="pill"+(k===cur?" on":"");b.textContent=l;b.onclick=()=>fn(k);el.appendChild(b)})}
 function filt(all){const t=today();return ex.filter(e=>(all||mf==="All Modes"||e.mode===mf)&&(!per?true:per==="d"?e.date===t:per==="m"?e.date.slice(0,7)===t.slice(0,7):e.date.slice(0,4)===t.slice(0,4)))}
@@ -358,12 +360,12 @@ $("save").onclick=()=>{const a=parseFloat($("fa").value);if(!(a>0)){$("fa").focu
  if(editId){act="update";e={...f,id:editId};ex=ex.map(x=>x.id===editId?e:x)}
  else{act="add";e={...f,id:Date.now().toString(36)+Math.random().toString(36).slice(2,5)};ex.push(e)}
  editId=null;ls.set("ex",ex);close("mAdd");render();enqueue(act,{expense:e})};
-$("gear").onclick=()=>{$("url").value=url;open("mSet")};
+$("gear").onclick=()=>{$("url").value=url;$("setName").value=userName;open("mSet")};
 function seed(){if(!url||ls.get("seededUrl","")===url)return;ex.forEach(e=>queue.push(mk("add",{expense:{...e,updatedAt:e.updatedAt||0}},e.updatedAt||0)));if(goalsAt)queue.push(mk("goals",{goals},goalsAt));saveQ();ls.set("seededUrl",url)}
 $("saveUrl").onclick=()=>{const nu=$("url").value.trim();if(nu&&!/^https:\/\/script\.google(usercontent)?\.com\//.test(nu)){$("gst").textContent="That doesn’t look like a Google Apps Script Web App URL (it should start with https://script.google.com/ and end in /exec).";return}if(nu!==url){url=nu;ls.set("fintrack_sheet_url",url);try{localStorage.removeItem("url")}catch(e){}queue=[];syncErr="";saveQ();seed()}refresh();pull()};
 $("copyLink").onclick=async()=>{if(!url){$("st").textContent="Save your Web App URL first.";return}const L=location.origin+location.pathname+"?url="+encodeURIComponent(url);try{await navigator.clipboard.writeText(L)}catch(e){const t=document.createElement("textarea");t.value=L;document.body.appendChild(t);t.select();try{document.execCommand("copy")}catch(_){}t.remove()}$("st").textContent="Setup link copied ✓ — open it on your other device.";setTimeout(refresh,2500)};
 $("syncNow").onclick=()=>{syncErr="";pull()};
-["mAdd","mSet","mGoal","mGs"].forEach(id=>$(id).onclick=e=>{if(e.target.id===id)close(id)});
+["mAdd","mSet","mGoal","mGs","mName"].forEach(id=>$(id).onclick=e=>{if(e.target.id===id)close(id)});
 function tab(r){document.querySelector("nav").classList.remove("off");$("home").classList.toggle("hide",r);$("rep").classList.toggle("hide",!r);$("nh").classList.toggle("on",!r);$("nr").classList.toggle("on",r)}
 $("nh").onclick=()=>tab(false);$("nr").onclick=()=>tab(true);
 $("sbtn").onclick=()=>{const o=$("q").classList.contains("hide");$("q").classList.toggle("hide",!o);if(o)$("q").focus();else{q="";$("q").value="";render()}};
@@ -374,6 +376,13 @@ $("gsBtn").onclick=()=>{$("url").value=url;$("gst").textContent=$("st").textCont
 $("gsClose").onclick=()=>close("mGs");$("setClose").onclick=()=>close("mSet");
 $("copyCode").onclick=async()=>{const t=$("codeTxt").textContent;try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(_){}a.remove()}const b=$("copyCode");b.textContent="✅ Copied!";clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent="📋 Copy Script Code"},1800)};
 $("disc").onclick=()=>{url="";ls.set("fintrack_sheet_url","");try{localStorage.removeItem("url")}catch(e){}ls.set("seededUrl","");queue=[];saveQ();syncErr="";$("url").value="";refresh()};
+function openName(){$("nmIn").value=userName;open("mName");setTimeout(()=>$("nmIn").focus(),50)}
+function saveName(skip){if(!skip){userName=$("nmIn").value.trim().slice(0,24);ls.set("userName",userName)}ls.set("nameAsked",true);close("mName");greet()}
+$("nmSave").onclick=()=>saveName(false);$("nmSkip").onclick=()=>saveName(true);$("nmIn").onkeydown=e=>{if(e.key==="Enter")saveName(false)};
+$("mName").addEventListener("click",e=>{if(e.target.id==="mName")ls.set("nameAsked",true)});
+if(!ls.get("nameAsked",false)&&!userName)setTimeout(openName,400);
+function saveSetName(){userName=$("setName").value.trim().slice(0,24);ls.set("userName",userName);ls.set("nameAsked",true);greet();const b=$("setNameSave");b.textContent="✅ Saved";clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent="Save name"},1500)}
+$("setNameSave").onclick=saveSetName;$("setName").onkeydown=e=>{if(e.key==="Enter")saveSetName()};
 let gc=null;
 function openGoal(c){gc=c;$("gt").textContent=EM[c]+" "+c;$("gv").value=goals[c];open("mGoal");setTimeout(()=>$("gv").focus(),50)}
 $("gsave").onclick=()=>{const v=parseFloat($("gv").value);if(!(v>0)){$("gv").focus();return}goals[gc]=v;ls.set("goals",goals);goalsAt=Date.now();ls.set("goalsAt",goalsAt);close("mGoal");reports();enqueue("goals",{goals})};
