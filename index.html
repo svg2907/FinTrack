@@ -287,8 +287,8 @@ let aq="";
 function renderAll(){const k=aq.trim().toLowerCase().replace(/[₹,]/g,""),all=[...ex].sort((a,c)=>c.date.localeCompare(a.date)),items=k?all.filter(e=>(e.note||"").toLowerCase().includes(k)||e.category.toLowerCase().includes(k)||e.mode.toLowerCase().includes(k)||String(e.amount).includes(k)):all;
  $("acount").textContent=items.length+" expense"+(items.length===1?"":"s")+" · "+inr(items.reduce((a,e)=>a+e.amount,0));
  $("alist").innerHTML=items.length?grp(items):'<div class="sub">'+(k?"No matching expenses.":"No expenses yet.")+'</div>';bind($("alist"))}
-function openAll(){aq="";$("aq").value="";$("allv").classList.remove("hide");$("allv").scrollTop=0;document.body.style.overflow="hidden";renderAll()}
-function closeAll(){$("allv").classList.add("hide");document.body.style.overflow=""}
+function openAll(){calm();aq="";$("aq").value="";$("allv").classList.remove("hide");$("allv").scrollTop=0;document.body.style.overflow="hidden";renderAll()}
+function closeAll(){calm();$("allv").classList.add("hide");document.body.style.overflow=""}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function reports(){
  const k=today().slice(0,7);
@@ -370,7 +370,7 @@ $("saveUrl").onclick=()=>{const nu=$("url").value.trim();if(nu&&!/^https:\/\/scr
 $("copyLink").onclick=async()=>{if(!url){$("st").textContent="Save your Web App URL first.";return}const L=location.origin+location.pathname+"?url="+encodeURIComponent(url);try{await navigator.clipboard.writeText(L)}catch(e){const t=document.createElement("textarea");t.value=L;document.body.appendChild(t);t.select();try{document.execCommand("copy")}catch(_){}t.remove()}$("st").textContent="Setup link copied ✓ — open it on your other device.";setTimeout(refresh,2500)};
 $("syncNow").onclick=()=>{syncErr="";pull()};
 ["mAdd","mSet","mGoal","mGs","mName"].forEach(id=>$(id).onclick=e=>{if(e.target.id===id)close(id)});
-function tab(r){document.querySelector("nav").classList.remove("off");$("home").classList.toggle("hide",r);$("rep").classList.toggle("hide",!r);$("nh").classList.toggle("on",!r);$("nr").classList.toggle("on",r)}
+function tab(r){calm();window.scrollTo(0,0);ly=0;document.querySelector("nav").classList.remove("off");$("home").classList.toggle("hide",r);$("rep").classList.toggle("hide",!r);$("nh").classList.toggle("on",!r);$("nr").classList.toggle("on",r)}
 $("nh").onclick=()=>tab(false);$("nr").onclick=()=>tab(true);
 $("sbtn").onclick=()=>{const o=$("q").classList.contains("hide");$("q").classList.toggle("hide",!o);if(o)$("q").focus();else{q="";$("q").value="";render()}};
 $("q").oninput=()=>{q=$("q").value;render()};
@@ -393,7 +393,14 @@ $("gsave").onclick=()=>{const v=parseFloat($("gv").value);if(!(v>0)){$("gv").foc
 $("gv").onkeydown=e=>{if(e.key==="Enter")$("gsave").click()};
 $("vexp").onclick=openAll;$("aback").onclick=closeAll;$("aq").oninput=()=>{aq=$("aq").value;renderAll()};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("allv").classList.contains("hide"))closeAll()});
-let ly=0;window.addEventListener("scroll",()=>{const y=window.scrollY,nv=document.querySelector("nav"),dy=y-ly;if(y<60){nv.classList.remove("off");ly=y}else if(dy>10){nv.classList.add("off");ly=y}else if(dy<-10){nv.classList.remove("off");ly=y}},{passive:true});
+let ly=0,quiet=0,tick=false;
+function calm(ms){quiet=Date.now()+(ms||400)}
+function navScroll(){tick=false;const nv=document.querySelector("nav");if(Date.now()<quiet){ly=window.scrollY;return}
+ const max=document.documentElement.scrollHeight-window.innerHeight;
+ if(max<140){nv.classList.remove("off");ly=0;return}
+ const y=Math.max(0,Math.min(window.scrollY,max)),dy=y-ly;
+ if(y<60||y>=max-8){nv.classList.remove("off");ly=y}else if(dy>14){nv.classList.add("off");ly=y}else if(dy<-14){nv.classList.remove("off");ly=y}}
+window.addEventListener("scroll",()=>{if(!tick){tick=true;requestAnimationFrame(navScroll)}},{passive:true});
 // swipe between Home and Reports
 let sx=0,sy=0,sw=false;
 function slide(d){const el=$(d==="L"?"rep":"home");el.style.animation="none";void el.offsetWidth;el.style.animation=(d==="L"?"slL":"slR")+" .25s ease"}
