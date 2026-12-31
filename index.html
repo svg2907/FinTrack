@@ -58,7 +58,7 @@ svg{width:100%;display:block}
 <div id="rep" class="hide">
 <div class="card blue"><h3>Monthly Budget Goals <span class="sub">(tap to edit)</span></h3><div id="goals"></div></div>
 <div class="card peach"><h3>Spending Trend · last 6 months</h3><svg id="line" viewBox="0 0 300 120"></svg></div>
-<div class="sig"><span><b>S</b>by Shubham · v1.3</span></div>
+<div class="sig"><span><b>S</b>by Shubham · v1.0</span></div>
 </div>
 
 <nav><button id="nh" class="on">Home</button><button class="add" id="plus" aria-label="Add expense">+</button><button id="nr">Reports</button></nav>
@@ -76,7 +76,7 @@ svg{width:100%;display:block}
 <div class="modal" id="mName"><div class="sheet"><h2>👋 What should I call you?</h2><div style="font-size:13px;color:var(--mute);margin-bottom:4px">Your name appears in the greeting at the top. You can change it any time in Settings (⚙️).</div><label>Your name</label><input id="nmIn" maxlength="24" placeholder="Enter your name" autocomplete="given-name"><button class="go" id="nmSave">Save name</button><button class="lk" id="nmSkip" style="display:block;margin:12px auto 0">Skip for now</button></div></div>
 <div class="modal" id="mSet"><div class="sheet"><div class="sh"><h2>Settings</h2><div class="shr"><button class="gsb" id="gsBtn" aria-label="Google Sheets sync setup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l5 5v13a2 2 0 01-2 2H6a2 2 0 01-2-2V4a2 2 0 012-2z" fill="#23a566"/><path d="M14 2l5 5h-4a1 1 0 01-1-1z" fill="#0f7a47"/><rect x="7.5" y="11" width="9" height="7.5" rx=".8" fill="#fff"/><path d="M7.5 13.5h9M7.5 16h9M11.5 11v7.5" stroke="#23a566" stroke-width="1"/></svg><i id="gsDot" class="hide"></i></button><button class="xb" id="setClose" aria-label="Close settings">✕</button></div></div>
 <label>Your name</label><input id="setName" maxlength="24" placeholder="Enter your name" autocomplete="given-name"><button class="go" id="setNameSave" style="margin-top:10px">Save name</button><div style="font-size:13px;color:var(--mute);margin-top:16px">Tap the green sheet icon at the top right to set up Google Sheets sync.</div>
-<button class="go" id="syncNow" style="background:var(--white);color:var(--ink);margin-top:14px">Sync now</button><button class="go" id="copyLink" style="background:var(--white);color:var(--ink);margin-top:10px">Copy setup link</button><div class="status" id="st"></div><div class="status" id="sinfo" style="margin-top:2px"></div><div class="sig"><span><b>S</b>by Shubham · v1.3</span></div></div></div>
+<button class="go" id="syncNow" style="background:var(--white);color:var(--ink);margin-top:14px">Sync now</button><button class="go" id="copyLink" style="background:var(--white);color:var(--ink);margin-top:10px">Copy setup link</button><div class="status" id="st"></div><div class="status" id="sinfo" style="margin-top:2px"></div><div class="sig"><span><b>S</b>by Shubham · v1.0</span></div></div></div>
 <div class="modal pop" id="mGs"><div class="pcard">
 <div class="sh"><h2 style="font-size:18px">Google Sheets Sync Setup</h2><button class="xb" id="gsClose" aria-label="Close">✕</button></div>
 <label>Step 1 · Copy the Apps Script code</label>
@@ -223,16 +223,18 @@ let userName=ls.get("userName","");
 function greet(){const h=new Date().getHours();$("hiT").textContent=(h<12?"Good morning":h<17?"Good afternoon":"Good evening")+(userName?", "+userName:"")}
 greet();setInterval(greet,30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)greet()});
 function pills(el,arr,cur,fn){el.innerHTML="";arr.forEach(([k,l])=>{const b=document.createElement("button");b.className="pill"+(k===cur?" on":"");b.textContent=l;b.onclick=()=>fn(k);el.appendChild(b)})}
-function filt(all){const t=today();return ex.filter(e=>(all||mf==="All Modes"||e.mode===mf)&&(!per?true:per==="d"?e.date===t:per==="m"?e.date.slice(0,7)===t.slice(0,7):e.date.slice(0,4)===t.slice(0,4)))}
+function weekRange(o){const n=new Date(),d=(n.getDay()+6)%7,a=new Date(n.getFullYear(),n.getMonth(),n.getDate()-d+o*7),z=new Date(a.getFullYear(),a.getMonth(),a.getDate()+6);return [iso(a),iso(z),a,z]}
+function filt(all){const t=today(),wk=weekRange(0);return ex.filter(e=>(all||mf==="All Modes"||e.mode===mf)&&(!per?true:per==="d"?e.date===t:per==="w"?(e.date>=wk[0]&&e.date<=wk[1]):per==="m"?e.date.slice(0,7)===t.slice(0,7):e.date.slice(0,4)===t.slice(0,4)))}
 function breakdown(el,keys,data,sum){el.innerHTML=keys.map(k=>{const v=data.filter(e=>(e.category===k||e.mode===k)).reduce((a,e)=>a+e.amount,0),p=sum?Math.round(v/sum*100):0;return `<div class="row"><span class="n">${k}</span><div class="bar"><i style="width:${p}%"></i></div><span class="v">${p}%</span></div>`}).join("")}
 function render(){
- pills($("per"),[["d","Daily"],["m","Monthly"],["y","Yearly"]],per,k=>{per=per===k?null:k;sel=null;render()});
+ pills($("per"),[["d","Daily"],["w","Weekly"],["m","Monthly"],["y","Yearly"]],per,k=>{per=per===k?null:k;sel=null;render()});
  pills($("mod"),["All Modes",...MODES].map(x=>[x,x]),mf,k=>{mf=k;sel=null;render()});
  const d=filt(),sum=d.reduce((a,e)=>a+e.amount,0);
- $("tot").textContent=inr(sum);$("cnt").textContent=d.length+" transactions · "+(({d:"today",m:"this month",y:"this year"})[per]||"all time");
+ $("tot").textContent=inr(sum);$("cnt").textContent=d.length+" transactions · "+(({d:"today",w:"this week",m:"this month",y:"this year"})[per]||"all time");
  const n=new Date(),t=today(),dayN=+t.slice(8),mm=f=>ex.filter(e=>(mf==="All Modes"||e.mode===mf)&&f(e)).reduce((a,e)=>a+e.amount,0),mon=(y,m)=>{const k=y+"-"+String(m+1).padStart(2,"0");return mm(e=>e.date.slice(0,7)===k)};
  let b=[];
  if(per==="y")for(let i=0;i<12;i++)b.push([["J","F","M","A","M","J","J","A","S","O","N","D"][i],mon(n.getFullYear(),i),i===n.getMonth(),new Date(n.getFullYear(),i,1).toLocaleString("en",{month:"long",year:"numeric"})]);
+ else if(per==="w")for(let i=7;i>=0;i--){const [a,z,sd,ed]=weekRange(-i),f=x=>x.toLocaleDateString("en",{day:"numeric",month:"short"});b.push([sd.getDate()+" "+sd.toLocaleString("en",{month:"short"}),mm(e=>e.date>=a&&e.date<=z),i===0,f(sd)+" – "+f(ed)+(i===0?" (this week)":"")])}
  else if(!per)for(let i=5;i>=0;i--){const dt=new Date(n.getFullYear(),n.getMonth()-i,1);b.push([dt.toLocaleString("en",{month:"short"}),mon(dt.getFullYear(),dt.getMonth()),i===0,dt.toLocaleString("en",{month:"long",year:"numeric"})])}
  else{const len=per==="m"?new Date(n.getFullYear(),n.getMonth()+1,0).getDate():7;for(let i=0;i<len;i++){const dt=per==="m"?new Date(n.getFullYear(),n.getMonth(),i+1):new Date(Date.now()-(6-i)*864e5),k=iso(dt);b.push([per==="m"?(i+1)%5===1?i+1:"":["S","M","T","W","T","F","S"][dt.getDay()],mm(e=>e.date===k),k===t,dt.toLocaleDateString("en",{weekday:"short",day:"numeric",month:"short"})])}}
  const cur=b.findIndex(x=>x[2]),si=sel!==null&&sel<b.length?sel:cur;
@@ -298,6 +300,7 @@ function reports(){
  $("line").innerHTML=`<path d="${dd}" fill="none" stroke="#1A1A1A" stroke-width="3" stroke-linecap="round"/>`+xy.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#fff" stroke="#1A1A1A" stroke-width="2"/><text x="${p[0]}" y="108" font-size="10" text-anchor="middle" fill="#5a4a3a">${pts[i][0]}</text>`).join("");
 }
 // sync
+const fetchT=(u,o={})=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))};
 const mk=(action,data,u)=>({qid:Date.now().toString(36)+Math.random().toString(36).slice(2,6),action,updatedAt:u===undefined?Date.now():u,...data});
 function saveQ(){ls.set("syncQueue",queue)}
 function enqueue(action,data){if(!url)return;rev++;if(action==="goals")queue=queue.filter(x=>x.action!=="goals");queue.push(mk(action,data,data.expense&&data.expense.updatedAt));saveQ();refresh();flush()}
@@ -318,23 +321,24 @@ async function doFlush(){
   busy(true);
   const batch=queue.slice();
   try{
-   const r=await fetch(url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({actions:batch})});
+   const r=await fetchT(url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({actions:batch})});
    if(!r.ok)throw new Error("HTTP "+r.status);
    const j=await r.json();
    if(!j||j.ok!==true)throw new Error((j&&j.error)||"Server rejected the changes");
    const done=new Set(batch.map(x=>x.qid));queue=queue.filter(x=>!done.has(x.qid));saveQ();syncErr="";
-  }catch(e){syncErr=(e&&e.message)||"Network error";busy(false);refresh();return false}
+  }catch(e){syncErr=e&&e.name==="AbortError"?"Timed out":(e&&e.message)||"Network error";busy(false);refresh();return false}
  }
  busy(false);refresh();return true;
 }
 function pull(){return pullP||(pullP=doPull().finally(()=>{pullP=null}))}
 async function doPull(){
  if(!url)return;
+ if(!navigator.onLine){refresh();return}
  for(let t=0;t<3;t++){
   if(!(await flush()))return;
   busy(true);const r0=rev;
   try{
-   const r=await fetch(url+"?action=list");if(!r.ok)throw new Error("HTTP "+r.status);
+   const r=await fetchT(url+"?action=list");if(!r.ok)throw new Error("HTTP "+r.status);
    const j=await r.json();if(j&&j.ok===false)throw new Error(j.error||"Server error");
    if(rev!==r0)continue;
    const rows=Array.isArray(j)?j:(j.expenses||[]);
@@ -342,7 +346,7 @@ async function doPull(){
    ls.set("ex",ex);
    if(j.goals&&Object.keys(j.goals).length&&!queue.some(x=>x.action==="goals")&&(+j.goalsUpdatedAt||0)>goalsAt){goals={...GD,...j.goals};goalsAt=+j.goalsUpdatedAt;ls.set("goals",goals);ls.set("goalsAt",goalsAt)}
    syncErr="";lastSync=Date.now();ls.set("lastSync",lastSync);render();break;
-  }catch(e){syncErr=(e&&e.message)||"Network error";break}
+  }catch(e){syncErr=e&&e.name==="AbortError"?"Timed out":(e&&e.message)||"Network error";break}
  }
  busy(false);refresh();
 }
