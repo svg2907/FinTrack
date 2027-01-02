@@ -30,9 +30,14 @@ header small{color:var(--mute);display:block}header h1{font-size:26px;line-heigh
 .tx:last-child{border:0}.tx small{color:var(--mute);display:block}
 .tx .acts{display:flex;justify-content:flex-end;gap:2px;margin-top:2px}.tx .acts button{border:0;background:none;color:var(--mute);padding:5px;border-radius:8px;cursor:pointer;opacity:.65;display:inline-flex}.tx .acts button:hover,.tx .acts button:active{opacity:1;background:#eef1e4}.tx .acts svg{width:16px;height:16px}
 nav{position:fixed;left:50%;transform:translateX(-50%);transition:transform .25s ease;z-index:5;bottom:calc(14px + env(safe-area-inset-bottom));background:var(--ink);border-radius:99px;display:flex;gap:6px;padding:8px;align-items:center;box-shadow:0 8px 24px #0003}
-nav button{border:0;background:none;color:#fff;opacity:.6;padding:10px 20px;border-radius:99px;font-size:14px;cursor:pointer}
+nav button{border:0;background:none;color:#fff;opacity:.6;padding:12px 14px;border-radius:99px;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;transition:background .25s,opacity .25s,padding .3s}
+nav button svg{width:20px;height:20px;flex:none}
+nav button span{max-width:0;overflow:hidden;white-space:nowrap;opacity:0;margin-left:0;transition:max-width .3s ease,opacity .2s ease,margin .3s ease}
+nav button.on span{max-width:90px;opacity:1;margin-left:8px}
+nav{display:grid;grid-template-columns:1fr 50px 1fr;gap:6px;align-items:center;justify-items:center;width:min(310px,calc(100vw - 24px))}
 nav button.on{background:#fff3;opacity:1}
-nav .add{width:50px;height:50px;border-radius:50%;background:var(--peach);color:var(--ink);opacity:1;font-size:26px;padding:0}
+nav .add{width:50px;height:50px;border-radius:50%;background:var(--peach);color:var(--ink);opacity:1;padding:0;display:flex;align-items:center;justify-content:center;line-height:1}
+nav .add svg{width:24px;height:24px}
 .modal{position:fixed;inset:0;background:#0006;display:none;align-items:flex-end;justify-content:center;z-index:9}
 .modal.show{display:flex}
 .sheet{background:var(--bg);width:100%;max-width:480px;border-radius:28px 28px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom));max-height:100%;overflow-y:auto}
@@ -62,12 +67,6 @@ svg{width:100%;display:block}
 </div>
 
 <nav><button id="nh" class="on" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Home</span></button><button class="add" id="plus" aria-label="Add expense"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button id="nr" aria-label="Reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V11M12 20V4M19 20v-7"/></svg><span>Reports</span></button></nav>
-
-<style="nav{position:fixed;left:50%;transform:translateX(-50%);transition:transform .25s ease;z-index:5;bottom:calc(14px + env(safe-area-inset-bottom));background:var(--ink);border-radius:99px;display:flex;gap:6px;padding:8px;align-items:center;box-shadow:0 8px 24px #0003}">
-
-<style="nav button{border:0;background:none;color:#fff;opacity:.6;padding:10px 20px;border-radius:99px;font-size:14px;cursor:pointer}">
-<style="nav button.on{background:#fff3;opacity:1}
-nav .add{width:50px;height:50px;border-radius:50%;background:var(--peach);color:var(--ink);opacity:1;font-size:26px;padding:0}">
 
 <div id="allv" class="hide"><div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><button class="ic" id="aback" aria-label="Back" style="background:var(--white);font-size:18px">←</button><div><h1 style="font-size:20px">All Expenses</h1><small id="acount" style="color:var(--mute)"></small></div></div><input id="aq" placeholder="Search note, category, mode or amount" style="margin-bottom:12px"><div class="card"><div id="alist"></div></div></div>
 <div class="modal" id="mAdd"><div class="sheet"><h2 id="mt">➕ Add expense</h2>
